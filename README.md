@@ -115,16 +115,18 @@ Because the demo is read-only, it does **not** show the write-side workflows liv
 ## 📌 Status at a glance
 
 > [!NOTE]
-> **As of 2026-11-10, the core platform and its documented milestones are implemented, with a free-tier public demo available.** Individual verification results and remaining limitations are documented [below](#-what-is-verified-and-what-is-not). CI is green on `main`.
+> **The core platform and its documented milestones are implemented, with a free-tier public demo available.** Individual verification results and remaining limitations are documented [below](#-what-is-verified-and-what-is-not); each result carries its own date. The current CI status of `main` is shown live by the CI badge at the top of this README.
 >
 > A public, read-only demo account is available (see [Live demo](#-live-demo)).
+>
+> <sub>README last updated 2026-12-02.</sub>
 
 | | |
 |:-:|---|
 | 🚦 | **Redis-backed rate limiting has been implemented and tested through [PR #9](https://github.com/aayushtiwari307/incident-intelligence-platform/pull/9); Redis is enabled by default in the local Docker Compose app profile through [PR #10](https://github.com/aayushtiwari307/incident-intelligence-platform/pull/10).** Redis is not configured on the public Render demo, which runs a single API instance. |
 | ⚡ | **Real-time is verified locally (Docker Compose), but it is not enabled in the repository's Render configuration.** Since [PR #11](https://github.com/aayushtiwari307/incident-intelligence-platform/pull/11), `render.yaml` sets both `REALTIME_ENABLED` and `NEXT_PUBLIC_REALTIME_ENABLED` to `false` pending production acceptance. That change takes effect on Render only after deployment, and the live deployment has not been re-verified against it. The earlier backend listener check (`listening: true`) and live two-tab, same-session test on Render predate this change. |
 | 🤖 | The Gemini provider is enabled in the Render server configuration, but each organization must still opt in separately. One genuine Gemini request was verified **locally with synthetic data**; **no Gemini request has been made from the public Render deployment**. |
-| ⏱️ | A GitHub Actions keepalive (five-minute schedule, best-effort) was added. |
+| ⏱️ | A GitHub Actions keepalive is configured on a five-minute schedule (best-effort). Scheduled runs are succeeding (run #93 completed on 2026-12-01), but GitHub has been delivering only about three runs a day (25 scheduled runs between 2026-11-23 and 2026-12-01), so it does **not** keep the free-tier service warm. The first request after idle time can still be slow. |
 
 ---
 
@@ -479,8 +481,8 @@ The benchmark was **sequential**, not a concurrent-load test. Its create-to-push
 | 📦 **Container stack** | `smoke:stack` passed **20/20** checks against rebuilt images, including real-time authentication, delivery, tenant isolation and logout. | ✅ Verified locally |
 | ☁️ **Demo deployment** | Render Free + Neon at https://incident-intelligence-free-demo.onrender.com; `/health/live` and `/health/ready` return OK. `/health/ready` checks normal database readiness only; it does **not** verify the real-time `LISTEN/NOTIFY` listener, which must be verified separately. | ✅ Live runtime verified |
 | 👁️ **Public demo access** | A Viewer account created through the normal Team invitation flow, with three synthetic incidents (INC-0007 to INC-0009). Viewer read access was checked in the UI; one direct status-transition request with the Viewer session returned `403 FORBIDDEN` and left the incident unchanged; the Team page showed no integration secrets or management controls. Other write endpoints were **not** individually probed with the Viewer session. Details in [Live demo](#-live-demo). | 🟡 Partially verified (2026-11-07) |
-| ⏱️ **Keepalive workflow** | A GitHub Actions workflow is scheduled every five minutes to ping the Render service. Scheduled runs are **best-effort**: GitHub may delay or skip them. The first **manual** run received HTTP 200 from Render; reliable **recurring scheduled** execution has not been verified. | 🟡 Manual run verified · scheduled runs unverified |
-| 🔁 **Continuous integration** | Latest run on `main` is green. | ✅ Passing |
+| ⏱️ **Keepalive workflow** | A GitHub Actions workflow is configured to ping the Render service every five minutes. Scheduled runs are **best-effort**, and in practice GitHub has delivered about three per day (25 scheduled runs from 2026-11-23 to 2026-12-01, all completed successfully; latest checked: run #93 on 2026-12-01). The first **manual** run received HTTP 200 from Render. Run status was checked in the Actions run list; individual ping responses were not inspected. At this cadence the workflow does **not** keep the free-tier service warm. | ✅ Scheduled runs verified · 🟡 does not prevent cold starts |
+| 🔁 **Continuous integration** | The `ci` workflow runs the checks and container smoke tests described under [Testing](#-testing). The current status of `main` is shown by the live CI badge at the top of this README. | 🔄 See live badge |
 | 🛡️ **Dependency audit** | `npm audit` reported **0 vulnerabilities** on the 2026-10-25 tree (547 packages). | ✅ Clean on 2026-10-25 |
 | 🐙 **GitHub enrichment** | Repository/PR association and the API/UI paths are implemented and tested. Live PR/issue detail retrieval remains unverified: the earlier live attempt returned `rate_limited`. | 🟡 Live detail retrieval unverified |
 | 🧭 **Service and change context** | Live change event `live-check-001` appeared in Incident #3's service/change context, and the service association and event details persisted after refresh. Correlation is contextual evidence only; causation is **not** proven. | ✅ Live persistence verified |
@@ -545,14 +547,14 @@ On a *synthetic, single-author* corpus of 32 resolved incidents, weighted Englis
 - [x] Redis enabled by default in the local Docker Compose `app` profile ([PR #10](https://github.com/aayushtiwari307/incident-intelligence-platform/pull/10))
 - [x] Real-time configuration aligned across environments: frontend defaults to off, Compose and Dockerfile pass the build flag, `render.yaml` sets real-time to `false` ([PR #11](https://github.com/aayushtiwari307/incident-intelligence-platform/pull/11))
 - [x] Control Room UI
-- [x] Free-tier deployment on Render + Neon, best-effort keepalive, and a public read-only Viewer demo
+- [x] Free-tier deployment on Render + Neon, a best-effort GitHub Actions keepalive (scheduled runs verified, about three per day), and a public read-only Viewer demo
 
 **Still open**
 
 - [ ] Successful live GitHub PR/issue detail retrieval
 - [ ] Independent-user real-time verification (only a same-session two-tab test so far)
 - [ ] Production real-time reconnect/resynchronization and multi-user acceptance, followed by enabling real-time on Render after deployment
-- [ ] Verified recurring scheduled keepalive runs (only a manual run so far)
+- [ ] A reliable way to keep the free-tier host warm (the GitHub Actions schedule delivers about three runs a day, not every five minutes; an external pinger would be needed)
 
 ---
 
