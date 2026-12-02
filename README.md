@@ -573,13 +573,12 @@ On a *synthetic, single-author* corpus of 32 resolved incidents, weighted Englis
 | ⚡ **Real-time rollout** | [`docs/deployment/realtime-rollout.md`](docs/deployment/realtime-rollout.md) |
 | ✅ **Verification records** | [`docs/verification/`](docs/verification/) |
 | 🔒 **Security and dependency notes** | [`docs/security/`](docs/security/) |
-| 🧠 **Project memory and handoff** | [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md), [`docs/HANDOFF.md`](docs/HANDOFF.md) |
 
 ---
 
 ## 📄 License and attribution
 
-Released under the [MIT License](LICENSE). Third-party notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Released under the [MIT License](LICENSE). A few small pieces (graceful shutdown, secret redaction, Docker healthchecks and the `.dockerignore`) were adapted from [julmtoz/ai-incident-intelligence](https://github.com/julmtoz/ai-incident-intelligence) (MIT); the details and the original licence text are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`LICENSES/`](LICENSES/). Everything else was written for this project.
 
 <div align="center">
 
